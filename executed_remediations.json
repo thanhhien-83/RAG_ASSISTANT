@@ -1,0 +1,858 @@
+{
+  "updated_at": "2026-12-10T09:15:07.146Z",
+  "sessions": {
+    "43": {
+      "conversation_id": 43,
+      "conversation_title": "T01",
+      "user_id": 1,
+      "symptom": "Hai Router R1 (10.1.1.1/30) và R2 (10.1.1.2/30) nối trực tiếp qua cổng Gi0/0 bằng cáp chéo: trên R1 đã bật no shutdown, nhưng đèn cổng vẫn báo đỏ, trạng thái R1 hiển thị down/down và không ping được sang R2.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv43_c1_pa1",
+          "conversation_id": 43,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Kiểm tra trạng thái và cấu hình cổng phía R2",
+          "cli_commands": "Trên R2, chỉ đọc trước: show ip interface brief; show interfaces gigabitEthernet0/0; show running-config interface gigabitEthernet0/0. Nếu cổng đang administratively down hoặc chưa được cấu hình đúng, thực hiện: configure terminal\\ninterface gigabitEthernet0/0\\nno shutdown\\nend",
+          "rollback_commands": "Nếu trước khi thay đổi cổng ở trạng thái shutdown, hoàn tác bằng: configure terminal\\ninterface gigabitEthernet0/0\\nshutdown\\nend. Nếu trạng thái ban đầu không rõ, ghi lại cấu hình trước khi thay đổi và khôi phục đúng trạng thái đó.",
+          "risk_level": "Thấp",
+          "result_note": "đã thực hiện: configure terminal\\ninterface gigabitEthernet0/0\\nno shutdown\\nend; cổng gi0/0 trên cả 2 router đã xanh, ping thông nhau rồi.",
+          "executed_at": "2026-12-01T08:43:08.970Z"
+        }
+      ],
+      "updated_at": "2026-12-10T08:33:30.073Z"
+    },
+    "44": {
+      "conversation_id": 44,
+      "conversation_title": "T02",
+      "user_id": 1,
+      "symptom": "Hai Router R1 (12.5.10.1/24) và R4 (12.5.10.2/24) nối trực tiếp bằng cáp Serial DCE qua cổng Se0/0/0 (đầu DCE phía R4): trạng thái cổng trên R1 là administratively down/down, trên R4 là down/down.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv44_c1_pa1",
+          "conversation_id": 44,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Xác minh trạng thái và cấu hình hai đầu serial trước khi thay đổi",
+          "cli_commands": "R1#show running-config interface serial 0/0/0\nR1#show controllers serial 0/0/0\nR4#show ip interface brief\nR4#show running-config interface serial 0/0/0\nR4#show controllers serial 0/0/0",
+          "rollback_commands": "Không áp dụng: đây là các lệnh chỉ đọc, không làm thay đổi cấu hình hoặc trạng thái dịch vụ.",
+          "risk_level": "Thấp",
+          "result_note": "Cổng trên 2 router đã chuyển xanh, ping thành công:",
+          "executed_at": "2026-12-08T02:35:34.693Z"
+        },
+        {
+          "plan_uid": "conv44_c1_pa2",
+          "conversation_id": 44,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Bật cổng serial đang bị shutdown trên R1",
+          "cli_commands": "R1#configure terminal\nR1(config)#interface serial 0/0/0\nR1(config-if)#no shutdown\nR1(config-if)#end",
+          "rollback_commands": "Chỉ hoàn tác nếu cần khôi phục đúng trạng thái ban đầu và đã được phê duyệt:\nR1#configure terminal\nR1(config)#interface serial 0/0/0\nR1(config-if)#shutdown\nR1(config-if)#end",
+          "risk_level": "Trung bình",
+          "result_note": "Cổng trên 2 router đã chuyển xanh, ping thành công:",
+          "executed_at": "2026-12-08T02:35:34.693Z"
+        }
+      ],
+      "updated_at": "2026-12-08T02:35:34.693Z"
+    },
+    "46": {
+      "conversation_id": 46,
+      "conversation_title": "T03",
+      "user_id": 1,
+      "symptom": "Switch SW1 nối R1 (Gi0/0: 192.168.1.3/24) qua cổng Fa0/1, nối PC1 (192.168.1.1/24) qua Fa0/2 và PC2 (192.168.1.2/24) qua Fa0/3: đã tạo VLAN 22 cho PC1, PC2; hai PC ping được nhau nhưng ping tới Router bị Request timed out.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv46_c1_pa1",
+          "conversation_id": 46,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Xác nhận cấu hình và lưu trạng thái hiện tại",
+          "cli_commands": "Switch#show running-config interface fa0/1\nSwitch#show interfaces fa0/1\nSwitch#show mac address-table dynamic\nR1#show ip interface brief\nR1#show running-config interface gi0/0\nR1#show arp",
+          "rollback_commands": "Không thay đổi cấu hình nên không cần rollback.",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.1.2",
+          "executed_at": "2026-12-04T01:46:47.215Z"
+        },
+        {
+          "plan_uid": "conv46_c1_pa2",
+          "conversation_id": 46,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Đưa cổng nối R1 vào VLAN 22",
+          "cli_commands": "Switch#configure terminal\nSwitch(config)#interface fa0/1\nSwitch(config-if)#switchport mode access\nSwitch(config-if)#switchport access vlan 22\nSwitch(config-if)#end\nSwitch#show vlan brief\nSwitch#show interfaces fa0/1 switchport",
+          "rollback_commands": "Switch#configure terminal\nSwitch(config)#interface fa0/1\nSwitch(config-if)#switchport access vlan 1\nSwitch(config-if)#end",
+          "risk_level": "Trung bình",
+          "result_note": "R1#ping 192.168.1.2",
+          "executed_at": "2026-12-04T01:46:47.215Z"
+        }
+      ],
+      "updated_at": "2026-12-05T04:03:29.269Z"
+    },
+    "47": {
+      "conversation_id": 47,
+      "conversation_title": "T04",
+      "user_id": 1,
+      "symptom": "Hai Switch SW1 và SW2 nối nhau qua cổng Fa0/24, mỗi Switch có các máy trạm thuộc VLAN 10 (192.168.10.0/24) và VLAN 20 (192.168.20.0/24): các PC cùng VLAN khác Switch hoàn toàn không ping được nhau.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv47_c1_pa1",
+          "conversation_id": 47,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Cho phép VLAN 10 và 20 trên trunk SW2",
+          "cli_commands": "SW2# configure terminal\nSW2(config)# interface fa0/24\nSW2(config-if)# switchport trunk allowed vlan add 20\nSW2(config-if)# end",
+          "rollback_commands": "SW2# configure terminal\nSW2(config)# interface fa0/24\nSW2(config-if)# switchport trunk allowed vlan remove 20\nSW2(config-if)# end",
+          "risk_level": "Thấp",
+          "result_note": "đã dùng 2 phương án đầu;",
+          "executed_at": "2026-12-04T01:45:11.014Z"
+        },
+        {
+          "plan_uid": "conv47_c1_pa2",
+          "conversation_id": 47,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Can thiệp vừa (Ưu tiên 2)",
+          "title": "Đồng bộ hai đầu liên kết thành trunk 802.1Q",
+          "cli_commands": "SW1# configure terminal\nSW1(config)# interface fa0/24\nSW1(config-if)# switchport mode trunk\nSW1(config-if)# switchport trunk allowed vlan 10,20\nSW1(config-if)# end\nSW2# configure terminal\nSW2(config)# interface fa0/24\nSW2(config-if)# switchport mode trunk\nSW2(config-if)# switchport trunk allowed vlan 10,20\nSW2(config-if)# end",
+          "rollback_commands": "SW1# configure terminal\nSW1(config)# interface fa0/24\nSW1(config-if)# switchport mode access\nSW1(config-if)# switchport access vlan 10\nSW1(config-if)# end\nSW2# configure terminal\nSW2(config)# interface fa0/24\nSW2(config-if)# switchport mode trunk\nSW2(config-if)# switchport trunk allowed vlan 2-19,21-1001\nSW2(config-if)# end",
+          "risk_level": "Trung bình",
+          "result_note": "đã dùng 2 phương án đầu;",
+          "executed_at": "2026-12-04T01:45:11.014Z"
+        }
+      ],
+      "updated_at": "2026-12-04T01:46:16.559Z"
+    },
+    "48": {
+      "conversation_id": 48,
+      "conversation_title": "T05",
+      "user_id": 1,
+      "symptom": "Đường Trunk Gi0/1 nối giữa SW1 và SW2 liên tục báo cảnh báo %CDP-4-NATIVE_VLAN_MISMATCH, đồng thời PC1 (SW1 – Fa0/1, 192.168.10.1) không ping được tới PC2 (SW2 – Fa0/1, 192.168.10.2) cùng dải VLAN 10.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv48_c1_pa1",
+          "conversation_id": 48,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Xác nhận VLAN 10 là VLAN cần vận chuyển và kiểm tra trạng thái STP",
+          "cli_commands": "Chỉ đọc, không thay đổi cấu hình:\nSW1# show running-config interface gi0/1\nSW2# show running-config interface gi0/1\nSW1# show spanning-tree vlan 10\nSW2# show spanning-tree vlan 10\nSW1# show interfaces trunk\nSW2# show interfaces trunk",
+          "rollback_commands": "Không cần rollback; các lệnh chỉ đọc.",
+          "risk_level": "Thấp",
+          "result_note": "C:\\>ping 192.168.10.2",
+          "executed_at": "2026-12-04T01:46:34.208Z"
+        },
+        {
+          "plan_uid": "conv48_c1_pa2",
+          "conversation_id": 48,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Đưa PC2 vào VLAN 10 và cho phép VLAN 10 trên trunk",
+          "cli_commands": "Thực hiện trong cửa sổ thay đổi đã được phê duyệt; xác nhận VLAN 10 là VLAN đích trước khi áp dụng.\nSW2# configure terminal\nSW2(config)# interface fa0/1\nSW2(config-if)# switchport mode access\nSW2(config-if)# switchport access vlan 10\nSW2(config-if)# exit\nSW2(config)# interface gi0/1\nSW2(config-if)# switchport trunk allowed vlan add 10\nSW2(config-if)# end\nSW1# configure terminal\nSW1(config)# interface gi0/1\nSW1(config-if)# switchport trunk allowed vlan add 10\nSW1(config-if)# end",
+          "rollback_commands": "Khôi phục cấu hình đã ghi nhận trước thay đổi. Với trạng thái hiện tại trong output:\nSW2# configure terminal\nSW2(config)# interface fa0/1\nSW2(config-if)# switchport access vlan 20\nSW2(config-if)# exit\nSW2(config)# interface gi0/1\nSW2(config-if)# switchport trunk allowed vlan remove 10\nSW2(config-if)# end\nSW1# configure terminal\nSW1(config)# interface gi0/1\nSW1(config-if)# switchport trunk allowed vlan remove 10\nSW1(config-if)# end",
+          "risk_level": "Trung bình",
+          "result_note": "C:\\>ping 192.168.10.2",
+          "executed_at": "2026-12-04T01:46:34.208Z"
+        }
+      ],
+      "updated_at": "2026-12-08T02:30:29.377Z"
+    },
+    "49": {
+      "conversation_id": 49,
+      "conversation_title": "T06",
+      "user_id": 1,
+      "symptom": "Mô hình Router-on-a-Stick (R1 Gi0/0 nối SW1 Fa0/1 đã bật Trunk): PC1 (VLAN 10, 192.168.10.10/24) và PC2 (VLAN 20, 192.168.20.10/24) đều không ping được Default Gateway (.1) và không định tuyến được liên VLAN.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        2,
+        4
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv49_c1_pa2",
+          "conversation_id": 49,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Bật cổng vật lý router",
+          "cli_commands": "R1#configure terminal\nR1(config)#interface GigabitEthernet0/0\nR1(config-if)#no shutdown\nR1(config-if)#end",
+          "rollback_commands": "Chỉ hoàn tác nếu cần khôi phục đúng trạng thái ban đầu đã xác nhận: R1#configure terminal\nR1(config)#interface GigabitEthernet0/0\nR1(config-if)#shutdown\nR1(config-if)#end. Lưu ý: shutdown sẽ làm gián đoạn kết nối.",
+          "risk_level": "Trung bình",
+          "result_note": "tôi dã bổ sung default gateway chuẩn cho 2 pc, nên đã định tuyến thành công. ping thông toàn mạng",
+          "executed_at": "2026-12-04T01:46:30.068Z"
+        },
+        {
+          "plan_uid": "conv49_c1_pa4",
+          "conversation_id": 49,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 4,
+          "priority": "Can thiệp sâu (Ưu tiên 4)",
+          "title": "Khôi phục cấu hình trunk trên SW1 nếu thiếu hoặc sai",
+          "cli_commands": "Chỉ thực hiện sau khi xác nhận Fa0/1 là uplink tới R1 và cấu hình hiện tại thiếu/sai trunk: SW1#configure terminal\nSW1(config)#interface FastEthernet0/1\nSW1(config-if)#switchport mode trunk\nSW1(config-if)#switchport trunk allowed vlan 10,20\nSW1(config-if)#end. Nếu switch yêu cầu encapsulation lựa chọn thủ công, kiểm tra hỗ trợ trước; không áp dụng lệnh encapsulation dot1q nếu thiết bị không hỗ trợ.",
+          "rollback_commands": "Khôi phục chính xác cấu hình Fa0/1 đã ghi lại trước thay đổi. Nếu trước đó là access port VLAN N: SW1#configure terminal\nSW1(config)#interface FastEthernet0/1\nSW1(config-if)#switchport mode access\nSW1(config-if)#switchport access vlan N\nSW1(config-if)#end. Thay N bằng VLAN ban đầu; không dùng mẫu này nếu cấu hình gốc khác.",
+          "risk_level": "Cao",
+          "result_note": "tôi dã bổ sung default gateway chuẩn cho 2 pc, nên đã định tuyến thành công. ping thông toàn mạng",
+          "executed_at": "2026-12-04T01:46:30.068Z"
+        }
+      ],
+      "updated_at": "2026-12-04T01:46:30.068Z"
+    },
+    "50": {
+      "conversation_id": 50,
+      "conversation_title": "T07",
+      "user_id": 1,
+      "symptom": "Hai Router R1 và R2 kết nối trực tiếp qua Gi0/0 (10.10.10.0/30), quản lý lần lượt LAN 1 (192.168.10.0/24) và LAN 2 (192.168.20.0/24): đã bật router ospf 1 nhưng PC1 không ping được PC2, show ip ospf neighbor trống.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2,
+        3
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv50_c1_pa1",
+          "conversation_id": 50,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Bỏ passive trên liên kết OSPF của R1",
+          "cli_commands": "R1# configure terminal\nR1(config)# router ospf 1\nR1(config-router)# no passive-interface GigabitEthernet0/0\nR1(config-router)# end",
+          "rollback_commands": "R1# configure terminal\nR1(config)# router ospf 1\nR1(config-router)# passive-interface GigabitEthernet0/0\nR1(config-router)# end",
+          "risk_level": "Thấp",
+          "result_note": "đã ping thành công pc1-pc2",
+          "executed_at": "2026-12-04T01:45:06.823Z"
+        },
+        {
+          "plan_uid": "conv50_c1_pa2",
+          "conversation_id": 50,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Đưa mạng liên kết R2 về area 0",
+          "cli_commands": "R2# configure terminal\nR2(config)# router ospf 1\nR2(config-router)# no network 10.10.10.0 0.0.0.3 area 1\nR2(config-router)# network 10.10.10.0 0.0.0.3 area 0\nR2(config-router)# end",
+          "rollback_commands": "R2# configure terminal\nR2(config)# router ospf 1\nR2(config-router)# no network 10.10.10.0 0.0.0.3 area 0\nR2(config-router)# network 10.10.10.0 0.0.0.3 area 1\nR2(config-router)# end",
+          "risk_level": "Trung bình",
+          "result_note": "đã ping thành công pc1-pc2",
+          "executed_at": "2026-12-04T01:45:06.823Z"
+        },
+        {
+          "plan_uid": "conv50_c1_pa3",
+          "conversation_id": 50,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 3,
+          "priority": "Can thiệp sâu (Ưu tiên 3)",
+          "title": "Thay cấu hình OSPF R2 bằng cấu hình area 0 tường minh",
+          "cli_commands": "R2# configure terminal\nR2(config)# router ospf 1\nR2(config-router)# no network 10.10.10.0 0.0.0.3 area 1\nR2(config-router)# no network 192.168.20.0 0.0.0.255 area 1\nR2(config-router)# network 10.10.10.0 0.0.0.3 area 0\nR2(config-router)# network 192.168.20.0 0.0.0.255 area 0\nR2(config-router)# end",
+          "rollback_commands": "R2# configure terminal\nR2(config)# router ospf 1\nR2(config-router)# no network 10.10.10.0 0.0.0.3 area 0\nR2(config-router)# no network 192.168.20.0 0.0.0.255 area 0\nR2(config-router)# network 10.10.10.0 0.0.0.3 area 1\nR2(config-router)# network 192.168.20.0 0.0.0.255 area 1\nR2(config-router)# end",
+          "risk_level": "Trung bình",
+          "result_note": "đã ping thành công pc1-pc2",
+          "executed_at": "2026-12-04T01:45:06.823Z"
+        }
+      ],
+      "updated_at": "2026-12-04T01:48:00.369Z"
+    },
+    "51": {
+      "conversation_id": 51,
+      "conversation_title": "T08",
+      "user_id": 1,
+      "symptom": "Hai Router R1 (Lo0: 1.1.1.1/32) và R2 (Lo0: 2.2.2.2/32) nối trực tiếp qua Gi0/0 (172.16.1.0/30) chạy router ospf 1 trong area 0: hai Router không thiết lập được quan hệ láng giềng và không học được mạng Loopback của nhau.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2,
+        3
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv51_c1_pa1",
+          "conversation_id": 51,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Kiểm tra cấu hình OSPF hiện có trên R1 trước khi thay đổi",
+          "cli_commands": "R1#show running-config | section router ospf\nR1#show running-config interface GigabitEthernet0/0\nR1#show ip protocols",
+          "rollback_commands": "Không thay đổi cấu hình nên không cần rollback.",
+          "risk_level": "Thấp",
+          "result_note": "có vẻ R1 gửi Hello mỗi 10 giây, còn R2 mỗi 20 giây là nguyên nhân, hãy cho tôi lệnh chỉnh sửa",
+          "executed_at": "2026-11-28T03:28:47.912Z"
+        },
+        {
+          "plan_uid": "conv51_c1_pa2",
+          "conversation_id": 51,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Kích hoạt OSPF trên liên kết Gi0/0 của R1",
+          "cli_commands": "R1#configure terminal\nR1(config)#router ospf 1\nR1(config-router)#network 172.16.1.0 0.0.0.3 area 0\nR1(config-router)#end",
+          "rollback_commands": "Chỉ thực hiện nếu xác nhận dòng network này được thêm riêng cho xử lý sự cố và trước đó chưa tồn tại:\nR1#configure terminal\nR1(config)#router ospf 1\nR1(config-router)#no network 172.16.1.0 0.0.0.3 area 0\nR1(config-router)#end\nKhông xóa toàn bộ tiến trình OSPF nếu tiến trình đang có cấu hình khác.",
+          "risk_level": "Thấp",
+          "result_note": "có vẻ R1 gửi Hello mỗi 10 giây, còn R2 mỗi 20 giây là nguyên nhân, hãy cho tôi lệnh chỉnh sửa",
+          "executed_at": "2026-11-28T03:28:47.912Z"
+        },
+        {
+          "plan_uid": "conv51_c1_pa3",
+          "conversation_id": 51,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 3,
+          "priority": "Can thiệp sâu hơn (Ưu tiên 3, chỉ khi phương án 2 không kích hoạt OSPF)",
+          "title": "Kích hoạt OSPF trực tiếp trên Gi0/0 bằng cấu hình theo interface",
+          "cli_commands": "R1#configure terminal\nR1(config)#interface GigabitEthernet0/0\nR1(config-if)#ip ospf 1 area 0\nR1(config-if)#end",
+          "rollback_commands": "Chỉ hoàn tác nếu lệnh này được thêm trong lần xử lý này:\nR1#configure terminal\nR1(config)#interface GigabitEthernet0/0\nR1(config-if)#no ip ospf 1 area 0\nR1(config-if)#end",
+          "risk_level": "Thấp",
+          "result_note": "có vẻ R1 gửi Hello mỗi 10 giây, còn R2 mỗi 20 giây là nguyên nhân, hãy cho tôi lệnh chỉnh sửa",
+          "executed_at": "2026-11-28T03:28:47.912Z"
+        }
+      ],
+      "updated_at": "2026-12-04T01:45:00.964Z"
+    },
+    "54": {
+      "conversation_id": 54,
+      "conversation_title": "T09",
+      "user_id": 1,
+      "symptom": "Mạng nội bộ (192.168.1.0/24) kết nối ra R-ISP (200.1.1.0/30, Lo0: 8.8.8.8/32) qua Router biên R-Edge cấu hình PAT (NAT Overload): PC1 (192.168.1.10) ping được cổng LAN của R-Edge nhưng không ping được 8.8.8.8.",
+      "current_cycle": 2,
+      "total_steps_executed": 11,
+      "checked_plan_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv54_c1_pa1",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Xác minh cấu hình và khả năng kết nối WAN trước khi thay đổi",
+          "cli_commands": "show running-config interface GigabitEthernet0/1\nshow ip interface GigabitEthernet0/1\nshow cdp neighbors detail\nshow arp\nping 200.1.1.2",
+          "rollback_commands": "!",
+          "risk_level": "Thấp",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T03:53:35.967Z"
+        },
+        {
+          "plan_uid": "conv54_c1_pa2",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Sửa vai trò NAT inside/outside theo sơ đồ LAN/WAN",
+          "cli_commands": "configure terminal\ninterface GigabitEthernet0/0\nip nat inside\nexit\ninterface GigabitEthernet0/1\nip nat outside\nend",
+          "rollback_commands": "configure terminal\ninterface GigabitEthernet0/0\nip nat outside\nexit\ninterface GigabitEthernet0/1\nip nat inside\nend",
+          "risk_level": "Thấp",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T03:54:34.156Z"
+        },
+        {
+          "plan_uid": "conv54_c1_pa3",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 3,
+          "priority": "Can thiệp cấu hình (Ưu tiên 3)",
+          "title": "Thêm default route tới R-ISP sau khi xác nhận next-hop",
+          "cli_commands": "configure terminal\nip route 0.0.0.0 0.0.0.0 200.1.1.2\nend",
+          "rollback_commands": "configure terminal\nno ip route 0.0.0.0 0.0.0.0 200.1.1.2\nend",
+          "risk_level": "Trung bình",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T03:55:43.309Z"
+        },
+        {
+          "plan_uid": "conv54_c1_pa4",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 4,
+          "priority": "Can thiệp sâu (Ưu tiên 4)",
+          "title": "Khôi phục kết nối WAN nếu next-hop vẫn không phản hồi",
+          "cli_commands": "show running-config interface GigabitEthernet0/1\nshow ip interface brief\nshow arp",
+          "rollback_commands": "!",
+          "risk_level": "Trung bình",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T03:55:43.538Z"
+        },
+        {
+          "plan_uid": "conv54_c2_pa5",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 2,
+          "action_id": 5,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Sửa ACL WAN để không chặn lưu lượng phản hồi",
+          "cli_commands": "configure terminal\ninterface GigabitEthernet0/1\nno ip access-group 1 in\nend",
+          "rollback_commands": "configure terminal\ninterface GigabitEthernet0/1\nip access-group 1 in\nend",
+          "risk_level": "Trung bình",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T04:28:14.262Z"
+        },
+        {
+          "plan_uid": "conv54_c2_pa6",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 2,
+          "action_id": 6,
+          "priority": "Can thiệp cấu hình (Ưu tiên 2)",
+          "title": "Cho phép mạng LAN thực tế được chọn cho PAT",
+          "cli_commands": "configure terminal\nno access-list 1\naccess-list 1 permit 192.168.1.0 0.0.0.255\nend",
+          "rollback_commands": "configure terminal\nno access-list 1\naccess-list 1 permit 192.168.2.0 0.0.0.255\nend",
+          "risk_level": "Trung bình",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T04:28:14.866Z"
+        },
+        {
+          "plan_uid": "conv54_c2_pa7",
+          "conversation_id": 54,
+          "user_id": 1,
+          "cycle": 2,
+          "action_id": 7,
+          "priority": "Can thiệp sâu (Ưu tiên 3)",
+          "title": "Bổ sung cấu hình PAT overload nếu chưa được cấu hình",
+          "cli_commands": "configure terminal\nip nat inside source list 1 interface GigabitEthernet0/1 overload\nend",
+          "rollback_commands": "configure terminal\nno ip nat inside source list 1 interface GigabitEthernet0/1 overload\nend",
+          "risk_level": "Trung bình",
+          "result_note": "R-Edge#configure terminal",
+          "executed_at": "2026-11-28T04:28:14.339Z"
+        }
+      ],
+      "updated_at": "2026-12-04T01:44:56.312Z"
+    },
+    "55": {
+      "conversation_id": 55,
+      "conversation_title": "T10",
+      "user_id": 1,
+      "symptom": "Trên Router R1 nối LAN (192.168.10.0/24) và mạng Server (192.168.20.0/24), quản trị viên áp dụng access-list 10 deny host 192.168.10.5 theo chiều in vào cổng Gi0/0 để chặn riêng PC1 (.5), nhưng PC2 (.6) cũng mất kết nối tới Server.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv55_c1_pa1",
+          "conversation_id": 55,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Thêm permit cho mạng LAN sau dòng deny hiện có",
+          "cli_commands": "configure terminal\naccess-list 10 permit 192.168.10.0 0.0.0.255\nend",
+          "rollback_commands": "configure terminal\nno access-list 10\naccess-list 10 deny host 192.168.10.5\nend",
+          "risk_level": "Thấp",
+          "result_note": "C:\\>ping 192.168.20.100",
+          "executed_at": "2026-11-28T05:07:25.237Z"
+        }
+      ],
+      "updated_at": "2026-12-08T03:26:44.006Z"
+    },
+    "56": {
+      "conversation_id": 56,
+      "conversation_title": "T11",
+      "user_id": 1,
+      "symptom": "Chuỗi 3 Router R2 (24.17.2.2/28) – R1 (Gi0/0: 24.17.2.1/28, Se0/0/0: 24.17.2.17/28) – R4 (Se0/0/0: 24.17.2.18/28): sau khi áp dụng access-list 101 permit tcp 24.17.2.16 0.0.0.15 any eq telnet chiều in vào cổng Se0/0/0 của R1, từ R2 ping tới R4 bị chặn (0%) và từ R4 không Telnet được vào R2.",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1,
+        2
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv56_c1_pa1",
+          "conversation_id": 56,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Cho phép ICMP cần thiết trước implicit deny",
+          "cli_commands": "configure terminal\nip access-list extended 101\n5 permit icmp 24.17.2.16 0.0.0.15 any echo\n15 permit icmp any 24.17.2.16 0.0.0.15 echo-reply\nend",
+          "rollback_commands": "configure terminal\nip access-list extended 101\nno 5\nno 15\nend",
+          "risk_level": "Thấp",
+          "result_note": "Đã ping thành công; thông toàn bộ hệ thống",
+          "executed_at": "2026-11-28T05:25:19.491Z"
+        },
+        {
+          "plan_uid": "conv56_c1_pa2",
+          "conversation_id": 56,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Can thiệp có kiểm soát (Ưu tiên 2)",
+          "title": "Cho phép lưu lượng IP cần thiết qua liên kết R1–R4",
+          "cli_commands": "configure terminal\nip access-list extended 101\n20 permit ip 24.17.2.16 0.0.0.15 any\nend",
+          "rollback_commands": "configure terminal\nip access-list extended 101\nno 20\nend",
+          "risk_level": "Trung bình",
+          "result_note": "Đã ping thành công; thông toàn bộ hệ thống",
+          "executed_at": "2026-11-28T05:27:27.473Z"
+        }
+      ],
+      "updated_at": "2026-12-04T01:47:50.812Z"
+    },
+    "57": {
+      "conversation_id": 57,
+      "conversation_title": "T12",
+      "user_id": 1,
+      "symptom": "Router R1 kết nối hai mạng con: LAN 1 (Gi0/0, 192.168.10.0/24) chứa PC1 nhận IP động và LAN 2 (Gi0/1, 192.168.20.0/24) chứa DHCP-Server (192.168.20.10): PC1 ping tới DHCP-Server bị Request timed out.",
+      "current_cycle": 5,
+      "total_steps_executed": 22,
+      "checked_plan_ids": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        7,
+        8,
+        9
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv57_c1_pa1",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Kiểm tra cấu hình IP, gateway và kết nối từ PC1",
+          "cli_commands": "show ip dhcp binding\nshow ip dhcp pool\nshow ip interface brief\nshow ip route 192.168.10.0\nshow ip route 192.168.20.10",
+          "rollback_commands": "show ip dhcp binding",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T08:53:46.433Z"
+        },
+        {
+          "plan_uid": "conv57_c1_pa2",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Can thiệp sâu hơn (Ưu tiên 2, chỉ khi phát hiện ACL chặn)",
+          "title": "Xác minh ACL trên các cổng và gỡ ACL chỉ khi đã xác nhận chặn ICMP",
+          "cli_commands": "show ip interface GigabitEthernet0/0\nshow ip interface GigabitEthernet0/1\nshow access-lists",
+          "rollback_commands": "show access-lists",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T08:53:53.240Z"
+        },
+        {
+          "plan_uid": "conv57_c2_pa3",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 2,
+          "action_id": 3,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Kiểm tra cấu hình và trạng thái mạng trên PC1",
+          "cli_commands": "show ip interface brief\nshow ip route",
+          "rollback_commands": "show ip interface brief",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T08:58:11.934Z"
+        },
+        {
+          "plan_uid": "conv57_c2_pa4",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 2,
+          "action_id": 4,
+          "priority": "Can thiệp sâu hơn (Ưu tiên 2)",
+          "title": "Kiểm tra DHCP relay và cấu hình DHCP-Server trước khi thay đổi",
+          "cli_commands": "show running-config interface GigabitEthernet0/0\nshow running-config interface GigabitEthernet0/1\nshow running-config | include ip helper-address",
+          "rollback_commands": "show running-config interface GigabitEthernet0/0\nshow running-config interface GigabitEthernet0/1",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T09:01:11.965Z"
+        },
+        {
+          "plan_uid": "conv57_c3_pa5",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 3,
+          "action_id": 5,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Xác minh đường đi hai chiều từ PC1 và DHCP-Server",
+          "cli_commands": "ping 192.168.10.1\nping 192.168.20.1\nping 192.168.20.10",
+          "rollback_commands": "Không cần hoàn tác; các lệnh ping chỉ kiểm tra kết nối.",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T09:10:32.114Z"
+        },
+        {
+          "plan_uid": "conv57_c4_pa7",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 4,
+          "action_id": 7,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Kiểm tra ARP và khả năng tới DHCP-Server từ R1",
+          "cli_commands": "show ip arp 192.168.20.10\nping 192.168.20.10\nshow ip arp 192.168.20.10",
+          "rollback_commands": "Không cần hoàn tác; các lệnh chỉ đọc và ping không thay đổi cấu hình.",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T09:11:26.392Z"
+        },
+        {
+          "plan_uid": "conv57_c4_pa8",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 4,
+          "action_id": 8,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Kiểm tra VLAN, cổng kết nối server và trạng thái switch",
+          "cli_commands": "show interfaces status\nshow vlan brief\nshow mac address-table dynamic\nshow interfaces trunk",
+          "rollback_commands": "Không cần hoàn tác; các lệnh chỉ đọc.",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T09:12:34.181Z"
+        },
+        {
+          "plan_uid": "conv57_c4_pa9",
+          "conversation_id": 57,
+          "user_id": 1,
+          "cycle": 4,
+          "action_id": 9,
+          "priority": "Ít xâm lấn (Ưu tiên 3)",
+          "title": "Xác minh cấu hình IP và gateway trực tiếp trên DHCP-Server",
+          "cli_commands": "show ip interface brief\nshow ip route",
+          "rollback_commands": "Không cần hoàn tác; chỉ chạy trên thiết bị Cisco nếu DHCP-Server là thiết bị Cisco. Nếu là máy chủ thông thường, kiểm tra IP, subnet mask và default gateway bằng công cụ hệ điều hành, không áp dụng các lệnh IOS.",
+          "risk_level": "Thấp",
+          "result_note": "R1#ping 192.168.20.10",
+          "executed_at": "2026-11-28T09:14:21.285Z"
+        }
+      ],
+      "updated_at": "2026-12-08T02:30:46.710Z"
+    },
+    "58": {
+      "conversation_id": 58,
+      "conversation_title": "T13",
+      "user_id": 1,
+      "symptom": "Router R1 đóng vai trò DHCP Server cấp phát IP động cho PC1 qua cổng Gi0/0 (192.168.1.1/24), nhưng PC1 không nhận được địa chỉ IP hợp lệ và rơi về dải tự cấp 169.254.x.x (APIPA).",
+      "current_cycle": 1,
+      "total_steps_executed": 7,
+      "checked_plan_ids": [
+        1
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv58_c1_pa1",
+          "conversation_id": 58,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Sửa subnet của DHCP pool cho khớp Gi0/0",
+          "cli_commands": "configure terminal\nip dhcp pool LAN_POOL\nno network 192.168.2.0 255.255.255.0\nnetwork 192.168.1.0 255.255.255.0\nend",
+          "rollback_commands": "configure terminal\nip dhcp pool LAN_POOL\nno network 192.168.1.0 255.255.255.0\nnetwork 192.168.2.0 255.255.255.0\nend",
+          "risk_level": "Thấp",
+          "result_note": "C:\\>ping 192.168.1.1",
+          "executed_at": "2026-11-28T14:29:07.720Z"
+        }
+      ],
+      "updated_at": "2026-12-04T02:34:48.743Z"
+    },
+    "59": {
+      "conversation_id": 59,
+      "conversation_title": "T14",
+      "user_id": 1,
+      "symptom": "Mạng LAN (192.168.1.0/24) gồm PC1 (.10) và Server-PT (.100) đóng vai trò Web & DNS Server: PC1 ping được tới 192.168.1.100, nhưng truy cập trình duyệt www.cisco.local báo Host Name Unresolved.",
+      "current_cycle": 2,
+      "total_steps_executed": 11,
+      "checked_plan_ids": [
+        1
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv59_c1_pa1",
+          "conversation_id": 59,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Cấu hình DNS Server trên PC1",
+          "cli_commands": "ipconfig /all\n",
+          "rollback_commands": "ipconfig /all\n",
+          "risk_level": "Thấp",
+          "result_note": "đã truy cập được www.cisco.local thành công và thấy nội dùng web: Cisco Packet Tracer",
+          "executed_at": "2026-11-28T14:42:40.021Z"
+        }
+      ],
+      "updated_at": "2026-12-04T02:34:45.950Z"
+    },
+    "60": {
+      "conversation_id": 60,
+      "conversation_title": "T15",
+      "user_id": 1,
+      "symptom": "Hệ thống mạng thuộc VLAN 10 (192.168.10.0/24) gồm PC1 (DHCP), SW1, Router R1 (192.168.10.1, DHCP Server) và DNS-Web-Server (192.168.10.100): PC1 không nhận được IP từ DHCP và không truy cập được trang nội bộ portal.tnut.local.",
+      "current_cycle": 2,
+      "total_steps_executed": 8,
+      "checked_plan_ids": [
+        1,
+        2,
+        3
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv60_c1_pa1",
+          "conversation_id": 60,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Xác nhận cáp và cổng kết nối R1–SW1",
+          "cli_commands": "show cdp neighbors\nshow interfaces status\nshow ip interface brief",
+          "rollback_commands": "show cdp neighbors\nshow interfaces status\nshow ip interface brief",
+          "risk_level": "Thấp",
+          "result_note": "3 phương án này không giải quyết được gì, tao đã hoàn tác rồi. Tao mô tả lại sơ đồ: pc1(không nhận được dhcp từ R1 cấp) nối cổng f0/2 sw1, R1(gi0/0: 192.168.10.1/24) nối f0/1 sw1; server(192.168.10.100/24) nối f0/3 sw1; pc1 vẫn chưa truy cập được portal.tnut.local",
+          "executed_at": "2026-11-28T15:13:43.622Z"
+        },
+        {
+          "plan_uid": "conv60_c1_pa2",
+          "conversation_id": 60,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Kết nối R1 vào cổng VLAN 10 đang trống",
+          "cli_commands": "configure terminal\ninterface GigabitEthernet0/1\nswitchport mode access\nswitchport access vlan 10\nno shutdown\nend",
+          "rollback_commands": "configure terminal\ninterface GigabitEthernet0/1\nshutdown\nswitchport access vlan 1\nend",
+          "risk_level": "Trung bình",
+          "result_note": "3 phương án này không giải quyết được gì, tao đã hoàn tác rồi. Tao mô tả lại sơ đồ: pc1(không nhận được dhcp từ R1 cấp) nối cổng f0/2 sw1, R1(gi0/0: 192.168.10.1/24) nối f0/1 sw1; server(192.168.10.100/24) nối f0/3 sw1; pc1 vẫn chưa truy cập được portal.tnut.local",
+          "executed_at": "2026-11-28T15:13:45.197Z"
+        },
+        {
+          "plan_uid": "conv60_c1_pa3",
+          "conversation_id": 60,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 3,
+          "priority": "Can thiệp sâu hơn (Ưu tiên 3)",
+          "title": "Đưa cổng R1 đang kết nối vào VLAN 10",
+          "cli_commands": "configure terminal\ninterface <cổng_SW1_đã_xác_nhận_nối_R1>\nswitchport mode access\nswitchport access vlan 10\nno shutdown\nend",
+          "rollback_commands": "configure terminal\ninterface <cổng_SW1_đã_xác_nhận_nối_R1>\nswitchport access vlan <VLAN_trước_đó>\nend",
+          "risk_level": "Trung bình",
+          "result_note": "3 phương án này không giải quyết được gì, tao đã hoàn tác rồi. Tao mô tả lại sơ đồ: pc1(không nhận được dhcp từ R1 cấp) nối cổng f0/2 sw1, R1(gi0/0: 192.168.10.1/24) nối f0/1 sw1; server(192.168.10.100/24) nối f0/3 sw1; pc1 vẫn chưa truy cập được portal.tnut.local",
+          "executed_at": "2026-11-28T15:13:44.116Z"
+        }
+      ],
+      "updated_at": "2026-12-04T02:35:16.054Z"
+    },
+    "69": {
+      "conversation_id": 69,
+      "conversation_title": "Xử lý sự cố mạng #22",
+      "user_id": 1,
+      "symptom": "Hai Router R1 (10.1.1.1/30) và R2 (10.1.1.2/30) nối trực tiếp qua cổng Gi0/0 bằng cáp chéo: trên R1 đã bật no shutdown, nhưng đèn cổng vẫn báo đỏ, trạng thái R1 hiển thị down/down và không ping được sang R2.",
+      "current_cycle": 2,
+      "total_steps_executed": 10,
+      "checked_plan_ids": [
+        1,
+        2,
+        3
+      ],
+      "executed_plans": [
+        {
+          "plan_uid": "conv69_c1_pa1",
+          "conversation_id": 69,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 1,
+          "priority": "Ít xâm lấn (Ưu tiên 1)",
+          "title": "Kiểm tra trạng thái cổng đối diện trên R2",
+          "cli_commands": "show ip interface brief\nshow interfaces GigabitEthernet0/0",
+          "rollback_commands": "show ip interface brief",
+          "risk_level": "Thấp",
+          "result_note": "R2#show ip interface brief",
+          "executed_at": "2026-12-10T08:52:21.673Z"
+        },
+        {
+          "plan_uid": "conv69_c1_pa2",
+          "conversation_id": 69,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 2,
+          "priority": "Ít xâm lấn (Ưu tiên 2)",
+          "title": "Xác nhận cổng nối và trạng thái CDP",
+          "cli_commands": "show cdp neighbors",
+          "rollback_commands": "show cdp neighbors",
+          "risk_level": "Thấp",
+          "result_note": "R2#show ip interface brief",
+          "executed_at": "2026-12-10T08:52:23.772Z"
+        },
+        {
+          "plan_uid": "conv69_c1_pa3",
+          "conversation_id": 69,
+          "user_id": 1,
+          "cycle": 1,
+          "action_id": 3,
+          "priority": "Can thiệp cấu hình (Ưu tiên 3)",
+          "title": "Bật cổng Gi0/0 trên R2 nếu đang bị shutdown",
+          "cli_commands": "configure terminal\ninterface GigabitEthernet0/0\nno shutdown\nend",
+          "rollback_commands": "configure terminal\ninterface GigabitEthernet0/0\nshutdown\nend",
+          "risk_level": "Trung bình",
+          "result_note": "R2#show ip interface brief",
+          "executed_at": "2026-12-10T08:53:26.453Z"
+        }
+      ],
+      "updated_at": "2026-12-10T09:15:07.146Z"
+    }
+  }
+}

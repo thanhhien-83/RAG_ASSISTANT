@@ -1,0 +1,145 @@
+services:
+  # 1. Cơ sở dữ liệu MySQL
+  db:
+    image: mysql:8.0
+    container_name: cisco_rag_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    ports:
+      - "${PORT_MYSQL}:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Tự động thực thi tuần tự script tạo 7 bảng (01) rồi nạp toàn bộ dữ liệu (02) khi db khởi tạo lần đầu:
+      - ./database/init/create_db.sql:/docker-entrypoint-initdb.d/01_create_db.sql:ro
+      - ./database/init/data.sql:/docker-entrypoint-initdb.d/02_data.sql:ro
+    networks:
+      - rag_assistant
+
+  # 2. Quản trị cơ sở dữ liệu qua giao diện Web
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: cisco_rag_pma
+    restart: always
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: ${MYSQL_USER}
+      PMA_PASSWORD: ${MYSQL_PASSWORD}
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "${PORT_PHPMYADMIN}:80"
+    depends_on:
+      - db
+    networks:
+      - rag_assistant
+
+  # 3. Phân hệ AI Engine (Python FastAPI + FAISS + PyMuPDF)
+  ai-engine:
+    build:
+      context: ./ai-engine
+      dockerfile: Dockerfile
+    container_name: cisco_rag_ai
+    restart: always
+    environment:
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=${MYSQL_DATABASE}
+      - DB_USER=${MYSQL_USER}
+      - DB_PASSWORD=${MYSQL_PASSWORD}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - OPENAI_MODEL=${OPENAI_MODEL:-gpt-6-luna}
+      - HF_HOME=/app/models_cache
+      - TRANSFORMERS_CACHE=/app/models_cache
+    volumes:
+      - ./knowledge:/app/knowledge
+      - ./subtracted_page.json:/app/subtracted_page.json
+      - ./scope_topics.json:/app/scope_topics.json
+      - ./direct_chat_history.json:/app/direct_chat_history.json
+      - ./executed_remediations.json:/app/executed_remediations.json
+      - ./ai-engine:/app
+      - ./ai-engine/models_cache:/app/models_cache
+    ports:
+      - "${PORT_AI}:8000"
+    depends_on:
+      - db
+    networks:
+      - rag_assistant
+
+  # 4. Phân hệ Backend (NestJS / Node.js)
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: cisco_rag_backend
+    restart: always
+    environment:
+      - PORT=3000
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=${MYSQL_DATABASE}
+      - DB_USER=${MYSQL_USER}
+      - DB_PASSWORD=${MYSQL_PASSWORD}
+      - AI_ENGINE_URL=http://ai-engine:8000
+      - JWT_SECRET=${JWT_SECRET}
+      - GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+      - GOOGLE_CLIENT_SECRET=${GOOGLE_CLIENT_SECRET:-}
+      - GOOGLE_REDIRECT_URI=${GOOGLE_REDIRECT_URI:-https://ragasistant.huathanhhien.id.vn/api/auth/google/callback}
+      - FRONTEND_URL=${FRONTEND_URL:-https://ragasistant.huathanhhien.id.vn}
+    volumes:
+      - ./knowledge:/app/knowledge
+      - ./subtracted_page.json:/app/subtracted_page.json
+      - ./executed_remediations.json:/app/executed_remediations.json
+      - ./backend:/app
+      - /app/node_modules    # Anonymous volume: giữ node_modules trong container, không bị máy host ghi đè
+      - /app/dist            # Giữ dist build trong container
+    ports:
+      - "${PORT_BACKEND}:3000"
+    command: npm run start:dev  # Tự động reload code khi có thay đổi trong lúc phát triển
+    depends_on:
+      - db
+      - ai-engine
+    networks:
+      - rag_assistant
+
+  # 5. Phân hệ Frontend (ReactJS + Vite)
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: cisco_rag_frontend
+    restart: always
+    environment:
+      - VITE_GOOGLE_CLIENT_ID=${GOOGLE_CLIENT_ID}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "${PORT_FRONTEND:-80}:80"
+    depends_on:
+      - backend
+    networks:
+      - rag_assistant
+
+  # 6. Cloudflare Tunnel (Kết nối https://ragasistant.huathanhhien.id.vn/ -> http://localhost:80)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cisco_rag_tunnel
+    restart: always
+    network_mode: "service:frontend"
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TUNNEL_TOKEN}
+    environment:
+      - TUNNEL_TOKEN=${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - frontend
+      - backend
+
+volumes:
+  mysql_data:
+
+networks:
+  rag_assistant:
+    driver: bridge

@@ -1,0 +1,15 @@
+--extra-index-url https://download.pytorch.org/whl/cpu
+fastapi>=0.110.0
+uvicorn>=0.28.0
+sentence-transformers>=2.5.0
+faiss-cpu>=1.8.0
+torch>=2.2.0
+numpy>=1.26.0,<2.0.0
+openai>=1.60.0
+pydantic>=2.6.0
+PyMuPDF>=1.23.0
+Pillow>=10.2.0
+mysql-connector-python>=8.3.0
+python-dotenv>=1.0.0
+ 
+ # các công nghệ sử dụng trong dự án RAG Assistant, bao gồm FastAPI, Uvicorn, Sentence Transformers, FAISS, PyTorch, NumPy, OpenAI API, Pydantic, PyMuPDF, Pillow, MySQL Connector và python-dotenv.

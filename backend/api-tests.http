@@ -1,0 +1,161 @@
+### ============================================================================
+### BỘ KIỂM THỬ TOÀN BỘ API BACKEND - CISCO RAG ASSISTANT (VS Code REST Client)
+### ============================================================================
+@baseUrl = http://localhost:3000/api
+@token = YOUR_JWT_TOKEN_HERE
+
+### 1. Đăng ký tài khoản mới
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "username": "cisco_user01",
+  "password": "CiscoPassword@123",
+  "email": "cisco_user01@cisco.local",
+  "full_name": "Nguyễn Văn Kỹ Sư",
+  "role": "USER"
+}
+
+### 2. Đăng nhập bằng Username/Password
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "username": "cisco_user01",
+  "password": "CiscoPassword@123"
+}
+
+### 3. Đăng nhập bằng Gmail (Tự động tạo/lưu vào bảng users)
+POST {{baseUrl}}/auth/google
+Content-Type: application/json
+
+{
+  "email": "kysumang.cisco@gmail.com",
+  "full_name": "Kỹ Sư Mạng (Gmail)"
+}
+
+### 4. Kiểm tra hồ sơ cá nhân qua JWT
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{token}}
+
+### 5. Thêm mới bản ghi tài liệu vào bảng documents
+POST {{baseUrl}}/documents
+Content-Type: application/json
+
+{
+  "user_id": 1,
+  "file_name": "Tai_Lieu_CCNA_Routing.pdf",
+  "file_path": "/app/knowledge/Tai_Lieu_CCNA_Routing.pdf",
+  "file_size": 3145728,
+  "total_pages": 120,
+  "is_indexed": true
+}
+
+### 6. Lấy danh sách toàn bộ tài liệu trong bảng documents
+GET {{baseUrl}}/documents
+
+### 7. Xóa bản ghi tài liệu theo document_id
+DELETE {{baseUrl}}/documents/1
+
+### 8. Tạo phiên hội thoại mới (CONFIG_LOOKUP hoặc TROUBLESHOOTING)
+POST {{baseUrl}}/chat/conversations
+Content-Type: application/json
+
+{
+  "user_id": 1,
+  "title": "Tra cứu cấu hình định tuyến OSPF",
+  "sessionType": "CONFIG_LOOKUP"
+}
+
+### 9. Sửa đổi tên phiên hội thoại
+PATCH {{baseUrl}}/chat/conversations/1
+Content-Type: application/json
+
+{
+  "title": "Tra cứu cấu hình OSPF Đa vùng (Đã đổi tên)"
+}
+
+### 10. Lấy danh sách phiên hội thoại theo user_id
+GET {{baseUrl}}/chat/conversations?user_id=1
+
+### 10b. Xóa phiên hội thoại theo người dùng sở hữu (DELETE /api/chat/conversations/:id?user_id=1)
+DELETE {{baseUrl}}/chat/conversations/1?user_id=1
+
+### 11. Tra cứu cấu hình mạng bằng RAG
+POST {{baseUrl}}/chat/conversations/1/query
+Content-Type: application/json
+
+{
+  "query": "Lệnh cấu hình OSPF Single Area trên Router Cisco?"
+}
+
+### 12. Chẩn đoán & xử lý sự cố mạng - Pha 1 (Bước 1 -> Bước 2, 3)
+POST {{baseUrl}}/chat/conversations/1/troubleshoot
+Content-Type: application/json
+
+{
+  "phase": 1,
+  "symptom": "Hai Router R1 và R2 không thiết lập được quan hệ láng giềng OSPF trên cổng g0/0."
+}
+
+### 13. Chẩn đoán & xử lý sự cố mạng - Pha 2 (Bước 3 -> Bước 4)
+POST {{baseUrl}}/chat/conversations/1/troubleshoot
+Content-Type: application/json
+
+{
+  "phase": 2,
+  "symptom": "Hai Router R1 và R2 không thiết lập được quan hệ láng giềng OSPF trên cổng g0/0.",
+  "additionalContext": "Ping trực tiếp giữa 2 đầu IP cổng g0/0 vẫn thông nhưng show ip ospf neighbor trống."
+}
+
+### 14. Chẩn đoán & xử lý sự cố mạng - Pha 3 (Bước 5 -> Bước 6, 7)
+POST {{baseUrl}}/chat/conversations/1/troubleshoot
+Content-Type: application/json
+
+{
+  "phase": 3,
+  "symptom": "Hai Router R1 và R2 không thiết lập được quan hệ láng giềng OSPF trên cổng g0/0.",
+  "checkOutput": "R1: Timer intervals configured, Hello 10, Dead 40 | R2: Timer intervals configured, Hello 30, Dead 120"
+}
+
+### 15. Chẩn đoán & xử lý sự cố mạng - Pha 4 (Bước 7 -> Tổng kết & Đóng phiên)
+POST {{baseUrl}}/chat/conversations/1/troubleshoot
+Content-Type: application/json
+
+{
+  "phase": 4,
+  "symptom": "Hai Router R1 và R2 không thiết lập được quan hệ láng giềng OSPF trên cổng g0/0.",
+  "remediationResults": "Đã đồng bộ ip ospf hello-interval 10 và dead-interval 40 trên cổng g0/0 của R2, OSPF lên FULL."
+}
+
+### 16. Lấy lịch sử tin nhắn kèm trích dẫn (citations) và đánh giá (feedback)
+GET {{baseUrl}}/chat/conversations/1/messages
+
+### 17. Gửi đánh giá chất lượng câu trả lời (LIKE / DISLIKE)
+POST {{baseUrl}}/feedbacks
+Content-Type: application/json
+
+{
+  "messageId": 2,
+  "rating": "LIKE",
+  "comment": "Phân tích đúng lỗi lệch Hello/Dead timer của OSPF."
+}
+
+### 18. Trang Thống kê Hệ thống (8 bộ đếm + Lượt truy xuất từng tài liệu + Top 10 feedback)
+GET {{baseUrl}}/admin/stats
+
+### 19. Lấy danh sách toàn bộ người dùng
+GET {{baseUrl}}/users
+
+### 20. Lock / Unlock tài khoản người dùng
+PATCH {{baseUrl}}/users/2/lock
+Content-Type: application/json
+
+{
+  "is_active": false
+}
+
+### 21. Đăng xuất tài khoản
+POST {{baseUrl}}/auth/logout
+Authorization: Bearer {{token}}
+

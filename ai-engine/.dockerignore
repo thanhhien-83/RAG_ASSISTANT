@@ -1,0 +1,7 @@
+models_cache
+indexes
+__pycache__
+*.pyc
+*.pyo
+.git
+.env

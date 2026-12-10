@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tra cứu & Thống kê Chunks theo Trang PDF (Kho Tri thức RAG)</title>
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --border: #e2e8f0;
+            --text: #0f172a;
+            --muted: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 24px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1180px;
+            margin: 0 auto;
+        }
+
+        .header-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 22px;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .status-badge {
+            font-size: 13px;
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 700;
+            border: 1px solid #86efac;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .panel-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .doc-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .doc-item {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: #f8fafc;
+            transition: all 0.15s ease;
+        }
+
+        .doc-item.active {
+            border-color: var(--primary);
+            background: #f0f9ff;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.08);
+        }
+
+        .doc-top-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .doc-label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .doc-label input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .doc-stats-pill {
+            font-size: 12px;
+            color: #475569;
+            background: #e2e8f0;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        /* Ô nhập danh sách trang: ẩn mặc định, tự động hiện ra khi tích chọn tài liệu */
+        .page-input-wrap {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            padding-top: 6px;
+            border-top: 1px dashed #bae6fd;
+            flex-wrap: wrap;
+        }
+
+        .doc-item.active .page-input-wrap {
+            display: flex;
+        }
+
+        .page-input-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #0369a1;
+            white-space: nowrap;
+        }
+
+        .page-input-wrap input[type="text"] {
+            flex: 1;
+            min-width: 260px;
+            padding: 8px 12px;
+            border: 1px solid #7dd3fc;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #ffffff;
+            color: #0f172a;
+            outline: none;
+        }
+
+        .page-input-wrap input[type="text"]:focus {
+            border-color: #0284c7;
+            box-shadow: 0 0 0 3px rgba(2, 132, 199, 0.15);
+        }
+
+        .actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: var(--text);
+        }
+
+        .btn-secondary:hover {
+            background: #cbd5e1;
+        }
+
+        .summary-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f172a;
+            color: #fff;
+            padding: 14px 20px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .summary-bar strong {
+            color: #38bdf8;
+            font-size: 20px;
+        }
+
+        /* Bảng thống kê số lượng chunk của từng trang tìm kiếm */
+        .page-breakdown-panel {
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 18px;
+        }
+
+        .breakdown-doc-group {
+            margin-bottom: 14px;
+        }
+
+        .breakdown-doc-group:last-child {
+            margin-bottom: 0;
+        }
+
+        .breakdown-doc-header {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 4px;
+        }
+
+        .page-badges-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .page-stat-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 11px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            border: 1px solid #bae6fd;
+            background: #f0f9ff;
+            color: #0369a1;
+        }
+
+        .page-stat-badge.zero {
+            border-color: #fecaca;
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .page-stat-count {
+            background: #0284c7;
+            color: #ffffff;
+            padding: 1px 7px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .page-stat-badge.zero .page-stat-count {
+            background: #ef4444;
+        }
+
+        .chunk-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 16px;
+            margin-bottom: 12px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+        }
+
+        .chunk-meta {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 10px;
+            border-bottom: 1px solid #f1f5f9;
+            padding-bottom: 8px;
+        }
+
+        .tag {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .tag-page {
+            background: #0f172a;
+            color: #ffffff;
+            padding: 3px 9px;
+            border-radius: 6px;
+            font-weight: 700;
+        }
+
+        .chunk-content {
+            white-space: pre-wrap;
+            font-size: 14px;
+            color: #1e293b;
+            background: #f8fafc;
+            padding: 12px 14px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            font-family: "Consolas", "Segoe UI", monospace;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header-bar">
+            <h1>Công cụ Tra cứu Số lượng & Nội dung Chunk theo Trang PDF</h1>
+            <span id="loadStatus" class="status-badge">Đang nạp kho Chunks...</span>
+        </div>
+
+        <!-- Danh sách Checkbox Tài liệu PDF (Nạp tự động, không cần chọn file) -->
+        <div class="panel" id="filterPanel">
+            <div class="panel-title">
+                <span>1. Tích chọn tài liệu PDF cần tra cứu (ô nhập danh sách số trang sẽ tự động hiển thị):</span>
+                <small style="color:#64748b;font-weight:normal;">Để trống ô số trang nếu muốn xem tất cả các trang của tài liệu đó</small>
+            </div>
+            <div class="doc-list" id="docList"></div>
+            <div class="actions">
+                <button class="btn-primary" onclick="searchChunks()">Tìm kiếm & Thống kê Chunk theo Trang</button>
+                <button class="btn-secondary" onclick="selectAllDocs()">Chọn tất cả tài liệu</button>
+                <button class="btn-secondary" onclick="resetFilter()">Xóa lựa chọn</button>
+            </div>
+        </div>
+
+        <!-- Kết quả thống kê theo từng trang & Nội dung từng Chunk -->
+        <div id="resultSection" style="display: none;">
+            <div class="summary-bar">
+                <span>Tổng số phân đoạn (Chunks) tìm thấy khớp điều kiện:</span>
+                <strong id="totalCount">0 chunks</strong>
+            </div>
+
+            <!-- Thống kê số lượng chunk của từng trang tìm kiếm -->
+            <div class="page-breakdown-panel">
+                <div class="panel-title" style="margin-bottom:10px;">
+                    <span>2. Thống kê số lượng Chunk của từng trang tìm kiếm:</span>
+                </div>
+                <div id="pageBreakdownContainer"></div>
+            </div>
+
+            <!-- Danh sách nội dung chi tiết từng chunk -->
+            <div id="chunkResults"></div>
+        </div>
+    </div>
+
+    <!-- Nạp trực tiếp dữ liệu chunks_data.js (hoạt động ngay cả khi mở trực tiếp file://) -->
+    <script src="chunks_data.js"></script>
+    <script>
+        let allChunks = [];
+
+        async function initChunksData() {
+            if (Array.isArray(window.__PRELOADED_CHUNKS_DATA__) && window.__PRELOADED_CHUNKS_DATA__.length > 0) {
+                allChunks = window.__PRELOADED_CHUNKS_DATA__;
+                onChunksReady();
+                return;
+            }
+
+            // Dự phòng thử fetch chunks_data.json hoặc chunk_preview.json nếu chạy qua HTTP server
+            const urls = ["chunks_data.json", "indexes/chunk_preview.json", "chunk_preview.json"];
+            for (const url of urls) {
+                try {
+                    const res = await fetch(url);
+                    if (res.ok) {
+                        const raw = await res.json();
+                        allChunks = raw.map((item, idx) => ({
+                            id: item.id || item.chunk_id || `chunk_${idx + 1}`,
+                            index: item.index || idx + 1,
+                            source: item.source || item.file_name || item.source_file || "Unknown.pdf",
+                            page: Number(item.page ?? item.page_number ?? item.pdf_page ?? 1),
+                            token_count: Number(item.token_count ?? 0),
+                            section: item.section || item.section_title || "Tổng quan",
+                            content: item.content || item.snippet_content || ""
+                        }));
+                        onChunksReady();
+                        return;
+                    }
+                } catch (e) {
+                    // ignore
+                }
+            }
+
+            const status = document.getElementById("loadStatus");
+            status.textContent = "Chưa tìm thấy chunks_data.js — Hãy chạy: python chunks_data.py";
+            status.style.background = "#fee2e2";
+            status.style.color = "#991b1b";
+        }
+
+        function onChunksReady() {
+            const status = document.getElementById("loadStatus");
+            const uniqueDocs = new Set(allChunks.map(c => c.source)).size;
+            status.textContent = `Đã nạp tự động ${allChunks.length} chunks từ ${uniqueDocs} tài liệu PDF`;
+            renderDocumentCheckboxes();
+        }
+
+        function renderDocumentCheckboxes() {
+            const docListEl = document.getElementById("docList");
+            docListEl.innerHTML = "";
+
+            const docStats = {};
+            allChunks.forEach(c => {
+                const src = c.source || "Unknown.pdf";
+                if (!docStats[src]) {
+                    docStats[src] = { count: 0, minPage: Infinity, maxPage: -Infinity };
+                }
+                docStats[src].count += 1;
+                const p = Number(c.page) || 1;
+                if (p < docStats[src].minPage) docStats[src].minPage = p;
+                if (p > docStats[src].maxPage) docStats[src].maxPage = p;
+            });
+
+            const sources = Object.keys(docStats).sort();
+            sources.forEach((src, i) => {
+                const st = docStats[src];
+                const row = document.createElement("div");
+                row.className = "doc-item";
+                row.id = `row_${i}`;
+
+                row.innerHTML = `
+                    <div class="doc-top-row">
+                        <label class="doc-label">
+                            <input type="checkbox" class="doc-cb" data-idx="${i}" data-source="${src}" onchange="togglePageInput(${i})" />
+                            <span>${src}</span>
+                        </label>
+                        <span class="doc-stats-pill">${st.count} chunks • Trang ${st.minPage} → ${st.maxPage}</span>
+                    </div>
+                    <div class="page-input-wrap" id="wrap_${i}">
+                        <span class="page-input-label">Nhập danh sách số trang cần tìm:</span>
+                        <input
+                            type="text"
+                            id="pages_${i}"
+                            placeholder="VD: 56, 57, 61 hoặc 56-61 (Để trống = lấy tất cả trang của file này)"
+                            oninput="searchChunks()"
+                            onkeydown="if(event.key==='Enter') searchChunks()"
+                        />
+                    </div>
+                `;
+                docListEl.appendChild(row);
+            });
+        }
+
+        function togglePageInput(idx, skipAutoSearch = false) {
+            const cb = document.querySelector(`.doc-cb[data-idx="${idx}"]`);
+            const input = document.getElementById(`pages_${idx}`);
+            const row = document.getElementById(`row_${idx}`);
+
+            if (cb.checked) {
+                row.classList.add("active");
+                setTimeout(() => input.focus(), 30);
+            } else {
+                row.classList.remove("active");
+                input.value = "";
+            }
+
+            if (!skipAutoSearch) {
+                const anyChecked = document.querySelectorAll(".doc-cb:checked").length > 0;
+                if (anyChecked) {
+                    searchChunks();
+                } else {
+                    document.getElementById("resultSection").style.display = "none";
+                }
+            }
+        }
+
+        function selectAllDocs() {
+            document.querySelectorAll(".doc-cb").forEach(cb => {
+                cb.checked = true;
+                const idx = cb.getAttribute("data-idx");
+                document.getElementById(`row_${idx}`).classList.add("active");
+            });
+            searchChunks();
+        }
+
+        // Hỗ trợ nhập cả số lẻ "56, 61" lẫn khoảng "56-61"
+        function parsePages(rawStr) {
+            const pages = [];
+            const seen = new Set();
+            rawStr.split(",").forEach(part => {
+                const trimmed = part.trim();
+                if (!trimmed) return;
+                if (trimmed.includes("-")) {
+                    const [start, end] = trimmed.split("-").map(s => Number(s.trim()));
+                    if (!isNaN(start) && !isNaN(end) && start > 0 && start <= end && (end - start) <= 500) {
+                        for (let p = start; p <= end; p++) {
+                            if (!seen.has(p)) {
+                                seen.add(p);
+                                pages.push(p);
+                            }
+                        }
+                    }
+                } else {
+                    const num = Number(trimmed);
+                    if (!isNaN(num) && num > 0 && !seen.has(num)) {
+                        seen.add(num);
+                        pages.push(num);
+                    }
+                }
+            });
+            return pages;
+        }
+
+        function searchChunks() {
+            const checkboxes = document.querySelectorAll(".doc-cb:checked");
+            if (checkboxes.length === 0) {
+                document.getElementById("resultSection").style.display = "none";
+                return;
+            }
+
+            const filters = [];
+            checkboxes.forEach(cb => {
+                const idx = cb.getAttribute("data-idx");
+                const source = cb.getAttribute("data-source");
+                const rawPages = document.getElementById(`pages_${idx}`).value;
+                const requestedPages = parsePages(rawPages);
+                filters.push({
+                    source,
+                    requestedPages,
+                    pageSet: new Set(requestedPages),
+                    filterByPage: rawPages.trim().length > 0
+                });
+            });
+
+            const matched = allChunks.filter(chunk => {
+                return filters.some(f => {
+                    if (chunk.source !== f.source) return false;
+                    if (!f.filterByPage) return true;
+                    return f.pageSet.has(Number(chunk.page));
+                });
+            });
+
+            matched.sort((a, b) => a.source.localeCompare(b.source) || Number(a.page) - Number(b.page) || Number(a.index) - Number(b.index));
+
+            renderPageBreakdown(filters, matched);
+            renderResults(matched);
+        }
+
+        function renderPageBreakdown(filters, matchedChunks) {
+            const container = document.getElementById("pageBreakdownContainer");
+            container.innerHTML = "";
+
+            filters.forEach(f => {
+                const docChunks = matchedChunks.filter(c => c.source === f.source);
+                const countsByPage = {};
+                docChunks.forEach(c => {
+                    const p = Number(c.page);
+                    countsByPage[p] = (countsByPage[p] || 0) + 1;
+                });
+
+                // Danh sách trang cần thống kê: nếu người dùng có nhập số trang thì hiển thị đúng từng trang đã nhập (kể cả trang có 0 chunk);
+                // nếu để trống thì hiển thị các trang có chunk của tài liệu đó
+                const pagesToDisplay = f.filterByPage
+                    ? f.requestedPages
+                    : Object.keys(countsByPage).map(Number).sort((a, b) => a - b);
+
+                const groupEl = document.createElement("div");
+                groupEl.className = "breakdown-doc-group";
+
+                const badgesHtml = pagesToDisplay.length > 0
+                    ? pagesToDisplay.map(p => {
+                        const cnt = countsByPage[p] || 0;
+                        const zeroClass = cnt === 0 ? "zero" : "";
+                        return `
+                            <span class="page-stat-badge ${zeroClass}">
+                                <span>Trang ${p}:</span>
+                                <span class="page-stat-count">${cnt} chunk${cnt > 1 ? "s" : ""}</span>
+                            </span>
+                        `;
+                    }).join("")
+                    : `<span style="font-size:13px;color:#64748b;">Chưa nhập số trang hợp lệ.</span>`;
+
+                groupEl.innerHTML = `
+                    <div class="breakdown-doc-header">
+                        <span>📄 ${f.source}</span>
+                        <span style="color:#0284c7;">Tổng cộng: ${docChunks.length} chunks</span>
+                    </div>
+                    <div class="page-badges-grid">
+                        ${badgesHtml}
+                    </div>
+                `;
+                container.appendChild(groupEl);
+            });
+        }
+
+        function renderResults(chunks) {
+            document.getElementById("resultSection").style.display = "block";
+            document.getElementById("totalCount").textContent = `${chunks.length} chunks`;
+
+            const container = document.getElementById("chunkResults");
+            container.innerHTML = "";
+
+            if (chunks.length === 0) {
+                container.innerHTML = `<div class="panel" style="text-align:center;color:#64748b;">Không tìm thấy chunk nào ở các trang đã nhập.</div>`;
+                return;
+            }
+
+            chunks.forEach((c, idx) => {
+                const card = document.createElement("div");
+                card.className = "chunk-card";
+                card.innerHTML = `
+                    <div class="chunk-meta">
+                        <span class="tag">#${idx + 1} (Vector/Chunk: ${c.index} | ID: ${c.id})</span>
+                        <span class="tag-page">Trang ${c.page}</span>
+                        <span><strong>Tài liệu:</strong> ${c.source}</span>
+                        ${c.token_count ? `<span><strong>Tokens:</strong> ${c.token_count}</span>` : ""}
+                        ${c.section ? `<span><strong>Mục:</strong> ${c.section}</span>` : ""}
+                    </div>
+                    <div class="chunk-content">${escapeHtml(c.content)}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function resetFilter() {
+            document.querySelectorAll(".doc-cb").forEach(cb => {
+                cb.checked = false;
+                const idx = cb.getAttribute("data-idx");
+                document.getElementById(`row_${idx}`).classList.remove("active");
+                document.getElementById(`pages_${idx}`).value = "";
+            });
+            document.getElementById("resultSection").style.display = "none";
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement("div");
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        window.addEventListener("DOMContentLoaded", initChunksData);
+    </script>
+</body>
+
+</html>

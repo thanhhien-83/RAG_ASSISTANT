@@ -1,0 +1,36 @@
+{
+  "name": "cisco-rag-backend",
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node ./node_modules/typescript/bin/tsc",
+    "start": "node ./node_modules/typescript/bin/tsc && node dist/main.js",
+    "start:dev": "node ./node_modules/typescript/bin/tsc && node --watch dist/main.js",
+    "test:api": "node test-all-apis.js"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.3.0",
+    "@nestjs/core": "^10.3.0",
+    "@nestjs/platform-express": "^10.3.0",
+    "@nestjs/config": "^3.2.0",
+    "@nestjs/typeorm": "^10.0.2",
+    "typeorm": "^0.3.20",
+    "mysql2": "^3.9.2",
+    "@nestjs/axios": "^3.0.2",
+    "axios": "^1.6.8",
+    "@nestjs/jwt": "^10.2.0",
+    "@nestjs/passport": "^10.0.3",
+    "passport": "^0.7.0",
+    "passport-jwt": "^4.0.1",
+    "bcrypt": "^5.1.1",
+    "class-validator": "^0.14.1",
+    "class-transformer": "^0.5.1",
+    "reflect-metadata": "^0.2.1",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/passport-jwt": "^4.0.1",
+    "@types/bcrypt": "^5.0.2",
+    "typescript": "^5.3.3"
+  }
+}

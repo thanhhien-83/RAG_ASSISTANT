@@ -1,0 +1,22 @@
+{
+    "compilerOptions": {
+        "module": "commonjs",
+        "moduleResolution": "node",
+        "declaration": false,
+        "removeComments": true,
+        "emitDecoratorMetadata": true,
+        "experimentalDecorators": true,
+        "allowSyntheticDefaultImports": true,
+        "target": "ES2021",
+        "sourceMap": false,
+        "outDir": "./dist",
+        "baseUrl": "./",
+        "typeRoots": [
+            "./node_modules/@types"
+        ],
+        "skipLibCheck": true
+    },
+    "include": [
+        "src/**/*"
+    ]
+}

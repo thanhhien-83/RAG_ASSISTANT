@@ -1,0 +1,30 @@
+# Biến môi trường chứa API Key & mật khẩu (chỉ commit .env.example)
+.env
+.env.local
+.env.*.local
+
+# Trọng số mô hình Hugging Face (nặng >3GB, Docker tự tải lại)
+ai-engine/models_cache/
+**/models_cache/
+
+# Dependencies & build artifacts
+node_modules/
+**/node_modules/
+dist/
+**/dist/
+build/
+**/build/
+
+# Python cache & venv
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# IDE & OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log

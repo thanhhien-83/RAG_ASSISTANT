@@ -1,0 +1,68 @@
+{
+  "updated_at": "2026-12-08T10:14:47.213059+07:00",
+  "topics": [
+    {
+      "id": "vlan",
+      "name": "VLAN",
+      "description": "Khái niệm VLAN, chia VLAN, tạo/đặt tên/xóa VLAN, gán cổng Access và port range",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "trunk",
+      "name": "Trunk",
+      "description": "Trunking, đóng gói IEEE 802.1Q, ISL, Native VLAN, Allowed VLAN, VTP",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "routing",
+      "name": "Routing",
+      "description": "Static Route, Default Route, RIP, EIGRP, bảng định tuyến, Administrative Distance, Metric",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "ospf",
+      "name": "OSPF",
+      "description": "Single-area, Multi-area, Neighbor, DR/BDR, LSA, Cost, Hello/Dead interval, xác thực MD5",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "nat",
+      "name": "NAT",
+      "description": "Static NAT, Dynamic NAT (Pool), PAT / NAT Overload, Inside/Outside Local & Global",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "acl",
+      "name": "ACL",
+      "description": "Standard ACL, Extended ACL, Named ACL, Wildcard mask, Implicit Deny",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "dhcp",
+      "name": "DHCP",
+      "description": "Quy trình DORA, DHCP Server (pool, excluded-address, gateway/DNS), DHCP Relay (ip helper-address), DHCP Client",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "dns",
+      "name": "DNS",
+      "description": "Phân giải tên miền thuận/nghịch, Forward/Reverse Lookup Zone, bản ghi A/CNAME, bảng Host Table",
+      "is_default": true,
+      "source_files": []
+    },
+    {
+      "id": "l1_l2_l3",
+      "name": "L1, L2, L3",
+      "description": "Sự cố và thiết bị tầng Vật lý (cáp thẳng/chéo, RJ45, Console, Hub), Liên kết dữ liệu (Switch, bảng MAC, STP), Mạng (Router, IPv4, Subnetting/VLSM, Default Gateway, Ping/ICMP, Traceroute, ARP, mô hình OSI/TCP-IP)",
+      "is_default": true,
+      "source_files": []
+    }
+  ]
+}
